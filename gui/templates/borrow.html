@@ -1,0 +1,78 @@
+{% extends "base_staff.html" %}{% from "_macros.html" import st, bookno %}
+{% block title %}Borrow{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <div><div class="eyebrow">UC3 · Borrow book</div><h1>Lend a book</h1></div>
+  <div class="date">Loan period: {{ cfg.LOAN_DAYS }} days · max {{ cfg.MAX_LOANS }} books</div>
+</div>
+<div class="steps"><span class="{{ 'done' if check or done else 'on' }}">1 · Scan card &amp; book</span><span class="{{ 'on' if check and not done else ('done' if done else '') }}">2 · Check</span><span class="{{ 'on' if done }}">3 · Loan recorded</span></div>
+
+{% if done %}
+  <div class="card ruled" style="padding:30px 34px">
+    <div class="grid g2" style="align-items:center">
+      <div>
+        <div class="cardtitle"><span>Loan recorded</span></div>
+        <div style="height:10px"></div>
+        <div class="title-cell" style="font-size:22px">{{ done.loan.book.title }}</div>
+        <div class="muted">{{ done.loan.book.author }}</div>
+        <dl class="pair mt"><dt>Member</dt><dd>{{ done.loan.member.name }}</dd><dt>Book</dt><dd>{{ bookno(done.loan.book.bookId) }}</dd><dt>Borrowed</dt><dd>{{ done.loan.loanDate|nice }}</dd></dl>
+        <div class="actions mt"><a class="btn green" href="{{ url_for('borrow', memberId=done.loan.member.memberId) }}" autofocus>Another book for {{ done.loan.member.name.split(' ')[0] }}</a><a class="btn ghost" href="{{ url_for('borrow') }}">Next member</a></div>
+      </div>
+      <div class="center">
+        <div class="stamp"><div class="top">FACULTY LIBRARY</div><div class="big">DUE {{ done.dueDate|stampdate }}</div><div class="bot">PLEASE RETURN ON TIME</div></div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <form class="card mb" method="get" autocomplete="off">
+    <div class="row">
+      <div class="field" style="margin:0"><label class="f">Member ID card</label><input class="id" id="mid" type="text" name="memberId" value="{{ memberId or '' }}" data-next="bid" {{ 'autofocus' if not memberId }} placeholder="scan the card"></div>
+      <div class="field" style="margin:0"><label class="f">Book ID</label><input class="id" id="bid" type="text" name="bookId" value="{{ bookId or '' }}" {{ 'autofocus' if memberId and not bookId }} placeholder="scan the book"></div>
+      <button class="btn">Check</button>
+    </div>
+  </form>
+
+  {% if check %}
+  {% set m, b = check.member, check.book %}
+  <div class="grid g2">
+    <div class="card ruled">
+      <div class="cardtitle"><span>{{ m.name }}</span>{{ st(m.status) }}</div>
+      <div style="height:10px"></div>
+      <dl class="pair"><dt>ID card</dt><dd class="mono">{{ m.memberId }}</dd><dt>Books out</dt><dd>{{ m.openLoanCount }} of {{ cfg.MAX_LOANS }}</dd><dt>Unpaid fines</dt><dd>{{ ('%g EGP' % m.unpaidFineTotal) if m.unpaidFineTotal else 'none' }}</dd></dl>
+      <ul class="list mt">{% for l in check.loans %}<li><span class="small">{{ l.book.title|truncate(40) }}</span><span class="small mono {{ 'muted' if not l.isLate() }}" style="{{ 'color:var(--stamp)' if l.isLate() }}">due {{ l.dueDate.strftime('%d %b') }}</span></li>{% endfor %}</ul>
+    </div>
+    <div class="bookcard" style="--bk:{{ {'available':'#2f6b4f','on loan':'#2b4c7e','lost':'#a8322a'}[b.status] }};padding:20px 22px">
+      <div class="call"><span>{{ bookno(b.bookId) }} · ISBN {{ b.isbn }}</span>{{ st(b.status) }}</div>
+      <div class="bt" style="font-size:22px">{{ b.title }}</div>
+      <div class="ba">{{ b.author }}</div>
+      <div class="bs">{{ b.subject }}</div>
+      {% if b.status == 'available' %}<p class="mt">Due back on <b>{{ check.dueDate|nice }}</b>.</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="mt">
+  {% if check.problem %}
+    <div class="warn">Cannot lend: {{ check.problem }}</div>
+    <div class="actions mt">
+      {% if m.unpaidFineTotal %}<a class="btn" href="{{ url_for('fines', memberId=m.memberId) }}">Take the fine first</a>{% endif %}
+      <a class="btn ghost" href="{{ url_for('borrow') }}">Start again</a>
+    </div>
+  {% elif b.status == 'on loan' %}
+    <div class="info">This book is on loan right now. You can reserve it for {{ m.name.split(' ')[0] }}; it will be held when it comes back.</div>
+    <form method="post" action="{{ url_for('reserve') }}" class="actions mt">
+      <input type="hidden" name="memberId" value="{{ m.memberId }}"><input type="hidden" name="bookId" value="{{ b.bookId }}">
+      <button class="btn">Reserve for {{ m.name.split(' ')[0] }}</button><a class="btn ghost" href="{{ url_for('borrow') }}">Cancel</a>
+    </form>
+  {% else %}
+    {% if check.reservation %}<div class="okbox mb">{{ m.name.split(' ')[0] }} reserved this book. The reservation will be closed.</div>{% endif %}
+    <form method="post" class="actions">
+      <input type="hidden" name="action" value="confirm"><input type="hidden" name="memberId" value="{{ m.memberId }}"><input type="hidden" name="bookId" value="{{ b.bookId }}">
+      <button class="btn green big" autofocus>Confirm loan</button><a class="btn ghost" href="{{ url_for('borrow') }}">Cancel</a>
+    </form>
+  {% endif %}
+  </div>
+  {% else %}
+  <p class="ink-note">Scan the member's ID card, then the book. With a scanner, Enter moves to the next field.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

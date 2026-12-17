@@ -1,0 +1,24 @@
+{% extends "base_staff.html" %}
+{% block title %}Backup{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <div><div class="eyebrow">UC10 · Daily backup</div><h1>End-of-day backup</h1></div>
+</div>
+<div class="grid g-side">
+  <div class="card ruled center" style="padding:34px">
+    {% if done %}
+      <div class="stamp green"><div class="top">BACKUP</div><div class="big">COMPLETED</div><div class="bot">{{ done.message.split(': ')[1]|upper }}</div></div>
+      <p class="mt">Saved as <span class="mono">{{ done.file }}</span> in the <span class="mono">backups</span> folder.</p>
+    {% else %}
+      <p class="muted">Last backup</p>
+      <div class="bigmoney" style="font-size:30px">{{ last or 'Never' }}</div>
+      <form method="post" class="mt"><button class="btn green big" autofocus>Start backup</button></form>
+      <p class="small muted mt">Copy the <span class="mono">backups</span> folder to the external drive at the end of the week.</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <div class="cardtitle"><span>Recent backup files</span></div>
+    <ul class="list">{% for f, size in files %}<li><span class="mono small">{{ f }}</span><span class="small muted">{{ (size/1024)|round(1) }} KB</span></li>{% else %}<li class="ink-note">No backups yet.</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base_staff.html" %}
+{% block title %}Reminders{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <div><div class="eyebrow">UC9 · Send overdue reminders</div><h1>Overdue reminders</h1></div>
+  <div class="actions noprint">{% if groups %}<button class="btn green" onclick="window.print()">Print {{ groups|length }} reminder(s)</button>{% endif %}</div>
+</div>
+{% if groups %}
+<div class="card mb noprint">
+  <table class="reg"><tr><th>Member</th><th>Phone</th><th>Books</th><th class="num">Most days late</th></tr>
+  {% for g in groups %}<tr><td>{{ g.member.name }}</td><td class="mono small">{{ g.member.phone }}</td><td>{% for l in g.loans %}<span class="title-cell">{{ l.book.title|truncate(40) }}</span>{{ ', ' if not loop.last }}{% endfor %}</td><td class="num"><span class="st late">{{ g.loans[0].daysLate() }}d</span></td></tr>{% endfor %}
+  </table>
+</div>
+<h2 class="noprint mb">Letters</h2>
+{% for g in groups %}
+<div class="letter">
+  <div class="lh"><div><b>{{ cfg.LIBRARY_NAME }}</b><br><span class="small">Tanta University</span></div><div class="right small">{{ today.strftime('%d %B %Y') }}</div></div>
+  <p>Dear {{ g.member.name }} (ID {{ g.member.memberId }}),</p>
+  <p>Our records show that the following book{{ 's are' if g.loans|length > 1 else ' is' }} past the due date. Please bring {{ 'them' if g.loans|length > 1 else 'it' }} back to the library as soon as you can.</p>
+  <table><tr><th>Book</th><th>Due date</th><th>Days late</th><th>Fine so far</th></tr>
+  {% for l in g.loans %}<tr><td>{{ l.book.title }}</td><td>{{ l.dueDate|nice }}</td><td>{{ l.daysLate() }}</td><td>{{ l.daysLate() * cfg.FINE_PER_DAY }} EGP</td></tr>{% endfor %}
+  </table>
+  <p>The fine is {{ cfg.FINE_PER_DAY }} EGP for each late day, and it keeps growing until the book is returned. You cannot borrow new books while a fine is unpaid.</p>
+  <p style="margin-top:22px">With thanks,<br>The Library Desk</p>
+</div>
+{% endfor %}
+{% else %}
+<div class="card center"><p class="ink-note">No overdue books, so no reminders to send today.</p></div>
+{% endif %}
+{% endblock %}

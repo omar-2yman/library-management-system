@@ -1,0 +1,35 @@
+{% extends "base_staff.html" %}
+{% block title %}Overview{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <div><div class="eyebrow">Manager</div><h1>The library at a glance</h1></div>
+  <div class="date">{{ today.strftime('%A, %d %B %Y') }}</div>
+</div>
+<div class="ledger">
+  <div><div class="n" data-count="{{ stats.books }}">{{ stats.books }}</div><div class="l">books in the catalog</div></div>
+  <div><div class="n" data-count="{{ stats.on_loan }}">{{ stats.on_loan }}</div><div class="l">on loan</div></div>
+  <div class="{{ 'alert' if stats.overdue }}"><div class="n" data-count="{{ stats.overdue }}">{{ stats.overdue }}</div><div class="l">overdue</div></div>
+  <div class="{{ 'alert' if stats.lost }}"><div class="n" data-count="{{ stats.lost }}">{{ stats.lost }}</div><div class="l">lost</div></div>
+  <div><div class="n" data-count="{{ stats.members }}">{{ stats.members }}</div><div class="l">active members</div></div>
+</div>
+<div class="grid g2">
+  <a class="tab" href="{{ url_for('reports', kind='overdue') }}" style="--tabc:#a8322a;padding:24px"><div class="t" style="font-size:22px">Overdue books report</div><div class="d">Who has which book, and how many days late.</div></a>
+  <a class="tab" href="{{ url_for('reports', kind='lost') }}" style="--tabc:#5b3b52;padding:24px"><div class="t" style="font-size:22px">Lost books report</div><div class="d">Books marked as lost and their last borrower.</div></a>
+</div>
+<div class="card mt">
+  <div class="cardtitle"><span>Shelf use</span><span class="small muted">share of the catalog</span></div>
+  {% set total = stats.books or 1 %}
+  <div style="display:flex;height:22px;border-radius:3px;overflow:hidden;border:1px solid var(--rule);margin-top:8px">
+    <div title="available" style="width:{{ 100*stats.available/total }}%;background:#2f6b4f"></div>
+    <div title="on loan" style="width:{{ 100*(stats.on_loan-stats.overdue)/total }}%;background:#2b4c7e"></div>
+    <div title="overdue" style="width:{{ 100*stats.overdue/total }}%;background:#a8322a"></div>
+    <div title="lost" style="width:{{ 100*stats.lost/total }}%;background:#776f61"></div>
+  </div>
+  <div class="small mt" style="display:flex;gap:18px;flex-wrap:wrap">
+    <span><span class="st available">available</span> {{ stats.available }}</span>
+    <span><span class="st on-loan">on loan</span> {{ stats.on_loan - stats.overdue }}</span>
+    <span><span class="st late">overdue</span> {{ stats.overdue }}</span>
+    <span><span class="st removed">lost</span> {{ stats.lost }}</span>
+  </div>
+</div>
+{% endblock %}

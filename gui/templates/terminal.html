@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog · {{ cfg.LIBRARY_NAME }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="terminal">
+  <header class="thead">
+    <div class="lib"><small>Catalog terminal</small>{{ cfg.LIBRARY_NAME }}</div>
+    <a href="{{ url_for('login') }}" class="btn ghost">Staff sign in</a>
+  </header>
+
+  <section class="hero">
+    <h1>What are you <em>looking</em> for today?</h1>
+    <p class="lead">Search {{ stats.books }} books by title, author or subject. You will see at once if a copy is on the shelf. If you want to borrow, take the book and your ID card to the desk.</p>
+    <div class="seg">
+      <button class="on" data-type="title">Title</button>
+      <button data-type="author">Author</button>
+      <button data-type="subject">Subject</button>
+    </div>
+    <div class="searchbox">
+      <input id="q" type="search" placeholder="Type a book title..." autofocus autocomplete="off">
+      <span class="count" id="count"></span>
+    </div>
+    <div class="chips">
+      <span class="muted small" style="padding-top:4px">Browse a shelf:</span>
+      {% for s in subjects %}<button class="chip" data-q="{{ s }}">{{ s }}</button>{% endfor %}
+    </div>
+  </section>
+
+  <section class="results" id="results"></section>
+
+  <footer class="tfoot">
+    <span>Available now: {{ stats.available }} · On loan: {{ stats.on_loan }}</span>
+    <span>Press <span class="mono">/</span> to search · Loans are {{ cfg.LOAN_DAYS }} days</span>
+  </footer>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

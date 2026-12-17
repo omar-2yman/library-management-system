@@ -1,0 +1,31 @@
+{% extends "base_staff.html" %}{% from "_macros.html" import st, bookno %}
+{% block title %}Reports{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <div><div class="eyebrow">UC7 · View overdue &amp; lost books</div><h1>{{ 'Overdue books' if kind == 'overdue' else 'Lost books' }}</h1></div>
+  <div class="actions noprint">
+    <div class="seg" style="margin:0">
+      <button class="{{ 'on' if kind == 'overdue' }}" onclick="location.href='{{ url_for('reports', kind='overdue') }}'">Overdue ({{ stats.overdue }})</button>
+      <button class="{{ 'on' if kind == 'lost' }}" onclick="location.href='{{ url_for('reports', kind='lost') }}'">Lost ({{ stats.lost }})</button>
+    </div>
+    <button class="btn ghost" onclick="window.print()">Print</button>
+  </div>
+</div>
+<div class="card">
+  <div class="print-only"><h2>{{ cfg.LIBRARY_NAME }}: {{ kind|capitalize }} books, {{ today|nice }}</h2><hr class="rule"></div>
+  {% if kind == 'overdue' %}
+    {% if overdue %}
+    <table class="reg"><tr><th>Book</th><th>Member</th><th>Phone</th><th>Due date</th><th class="num">Days late</th><th class="num">Fine so far</th></tr>
+    {% for l in overdue %}<tr><td class="title-cell">{{ l.book.title }}<div class="small muted">{{ bookno(l.book.bookId) }}</div></td><td>{{ l.member.name }}<div class="small mono muted">{{ l.member.memberId }}</div></td><td class="mono small">{{ l.member.phone }}</td><td>{{ l.dueDate|nice }}</td><td class="num"><span class="st late">{{ l.daysLate() }}</span></td><td class="num mono">{{ l.daysLate() * cfg.FINE_PER_DAY }} EGP</td></tr>{% endfor %}
+    </table>
+    <p class="small muted mt">{{ overdue|length }} book(s) overdue on {{ today|nice }}.</p>
+    {% else %}<p class="ink-note">No overdue books today.</p>{% endif %}
+  {% else %}
+    {% if lost %}
+    <table class="reg"><tr><th>Book</th><th>Author</th><th>Subject</th><th>Last borrower</th><th>Status</th></tr>
+    {% for b in lost %}<tr><td class="title-cell">{{ b.title }}<div class="small muted">{{ bookno(b.bookId) }}</div></td><td>{{ b.author }}</td><td class="small">{{ b.subject }}</td><td>{{ b.lastMember or '-' }}</td><td>{{ st(b.status) }}</td></tr>{% endfor %}
+    </table>
+    {% else %}<p class="ink-note">No lost books.</p>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

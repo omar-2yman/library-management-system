@@ -1,0 +1,90 @@
+{% extends "base_staff.html" %}{% from "_macros.html" import st, bookno %}
+{% block title %}Today{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <div>
+    <div class="eyebrow">Today at the desk</div>
+    <h1 id="greet">Good day, {{ user.name.split(' ')[:2]|join(' ') }}.</h1>
+  </div>
+  <div class="date">{{ today.strftime('%A, %d %B %Y') }}</div>
+</div>
+
+<div class="ledger">
+  <div><div class="n" data-count="{{ stats.on_loan }}">{{ stats.on_loan }}</div><div class="l">books out on loan</div></div>
+  <div class="{{ 'alert' if stats.overdue }}"><div class="n" data-count="{{ stats.overdue }}">{{ stats.overdue }}</div><div class="l">overdue right now</div></div>
+  <div><div class="n" data-count="{{ stats.available }}">{{ stats.available }}</div><div class="l">on the shelves</div></div>
+  <div><div class="n" data-count="{{ stats.members }}">{{ stats.members }}</div><div class="l">active members</div></div>
+  <div class="{{ 'alert' if stats.unpaid }}"><div class="n"><span data-count="{{ stats.unpaid }}">{{ stats.unpaid|round|int }}</span><small style="font-size:14px"> EGP</small></div><div class="l">fines not yet paid</div></div>
+</div>
+
+<div class="tabs">
+  <a class="tab" href="{{ url_for('borrow') }}" style="--tabc:#2f6b4f"><kbd>B</kbd><div class="t">Borrow</div><div class="d">Member hands over a book</div></a>
+  <a class="tab" href="{{ url_for('return_book') }}" style="--tabc:#2b4c7e"><kbd>R</kbd><div class="t">Return</div><div class="d">A book comes back</div></a>
+  <a class="tab" href="{{ url_for('members', new=1) }}" style="--tabc:#b28a4c"><kbd>M</kbd><div class="t">New member</div><div class="d">Register with ID card</div></a>
+  <a class="tab" href="{{ url_for('books', new=1) }}" style="--tabc:#5b3b52"><kbd>K</kbd><div class="t">Add a book</div><div class="d">New arrival or donation</div></a>
+  <a class="tab" href="{{ url_for('fines') }}" style="--tabc:#a8322a"><kbd>F</kbd><div class="t">Take a fine</div><div class="d">Record a payment</div></a>
+</div>
+
+<div class="grid g-side">
+  <div class="card">
+    <div class="cardtitle"><span>Overdue books</span><a class="small" href="{{ url_for('reminders') }}">print reminders →</a></div>
+    {% if overdue %}
+    <table class="reg">
+      <tr><th>Book</th><th>Member</th><th class="num">Late</th></tr>
+      {% for l in overdue %}
+      <tr><td class="title-cell">{{ l.book.title }}<div class="small muted">{{ bookno(l.book.bookId) }}</div></td>
+          <td>{{ l.member.name }}<div class="small muted mono">{{ l.member.phone }}</div></td>
+          <td class="num"><span class="st late">{{ l.daysLate() }} days</span></td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="ink-note">Nothing overdue. A quiet day.</p>{% endif %}
+  </div>
+
+  <div class="grid" style="gap:18px">
+    <div class="card">
+      <div class="cardtitle"><span>Due back soon</span><span class="small muted">next 3 days</span></div>
+      <ul class="list" style="margin-top:8px">
+        {% for l in soon %}
+        <li><span><span class="title-cell">{{ l.book.title|truncate(34) }}</span><br><span class="small muted">{{ l.member.name }}</span></span>
+            <span class="small mono">{{ 'today' if l.dueDate == today else l.dueDate.strftime('%d %b') }}</span></li>
+        {% else %}<li class="ink-note">No books due in the next days.</li>{% endfor %}
+      </ul>
+    </div>
+    {% if reservations %}
+    <div class="card">
+      <div class="cardtitle"><span>Waiting reservations</span></div>
+      <ul class="list">
+        {% for r in reservations %}<li><span class="title-cell">{{ r.book.title|truncate(30) }}</span><span class="small">for {{ r.member.name.split(' ')[0] }}</span></li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid g2 mt">
+  <div class="card">
+    <div class="cardtitle"><span>Desk log</span><span class="small muted">latest first</span></div>
+    <ul class="list">
+      {% for a in activity %}
+      <li><span><b>{{ a.who.split(' ')[0] }}</b> {{ a.kind }} <span class="title-cell">{{ a.what|truncate(38) }}</span></span><span class="small muted mono">{{ a.day[8:10] }}/{{ a.day[5:7] }}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="card">
+    <div class="cardtitle"><span>Before you close</span></div>
+    {% if last_backup and last_backup.startswith(today.strftime('%d %b %Y')) %}
+      <div class="okbox">Today's backup is done ({{ last_backup }}).</div>
+    {% else %}
+      <div class="warn">No backup yet today. Last one: {{ last_backup or 'never' }}.</div>
+      <div class="actions mt"><a class="btn ghost" href="{{ url_for('backup') }}">Go to backup</a></div>
+    {% endif %}
+    <p class="small muted mt">Today so far: {{ stats.loans_today }} loan(s), {{ stats.returns_today }} return(s).</p>
+    <p class="small muted">Tip: press <span class="mono">B</span>, <span class="mono">R</span>, <span class="mono">M</span>, <span class="mono">K</span> or <span class="mono">F</span> anywhere to jump.</p>
+  </div>
+</div>
+<script>
+  const h = new Date().getHours();
+  const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const el = document.getElementById('greet'); el.textContent = el.textContent.replace('Good day', g);
+</script>
+{% endblock %}

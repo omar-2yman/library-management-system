@@ -1,0 +1,2 @@
+{% macro st(status) -%}<span class="st {{ status|replace(' ', '-') }}">{{ status }}</span>{%- endmacro %}
+{% macro bookno(id) -%}<span class="mono">No. {{ '%04d' % id }}</span>{%- endmacro %}

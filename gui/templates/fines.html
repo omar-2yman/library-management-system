@@ -1,0 +1,44 @@
+{% extends "base_staff.html" %}{% from "_macros.html" import st, bookno %}
+{% block title %}Fines{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <div><div class="eyebrow">UC5 · Pay fine</div><h1>Fines</h1></div>
+  <div class="date">{{ cfg.FINE_PER_DAY }} EGP per late day per book</div>
+</div>
+<form class="card mb" method="get" autocomplete="off">
+  <div class="row">
+    <div class="field" style="margin:0"><label class="f">Member ID card</label><input class="id" type="text" name="memberId" value="{{ memberId or '' }}" placeholder="scan the card" autofocus></div>
+    <button class="btn">Show</button>
+  </div>
+</form>
+{% if shown %}
+  {% set m = shown.member %}
+  {% if shown.fines %}
+  <form method="post" class="grid g-side">
+    <input type="hidden" name="memberId" value="{{ m.memberId }}">
+    <div class="card ruled">
+      <div class="cardtitle"><span>Unpaid fines · {{ m.name }}</span></div>
+      <div style="height:8px"></div>
+      {% for f in shown.fines %}
+      <label class="check"><input type="checkbox" name="fineId" value="{{ f.fineId }}" data-amount="{{ f.amount }}" checked>
+        <span style="flex:1"><span class="title-cell">{{ f.loan.book.title }}</span><br><span class="small muted">due {{ f.loan.dueDate|nice }}, returned {{ f.loan.returnDate|nice }} · {{ f.loan.daysLate() }} days late</span></span>
+        <b class="mono">{{ '%g' % f.amount }} EGP</b></label>
+      {% endfor %}
+    </div>
+    <div class="card">
+      <div class="muted small">SELECTED</div>
+      <div class="bigmoney"><span id="selTotal">{{ '%g' % shown.total }}</span> <small>EGP</small></div>
+      <p class="small muted">of {{ '%g' % shown.total }} EGP unpaid</p>
+      <button class="btn green big" id="payBtn">Record payment</button>
+    </div>
+  </form>
+  {% else %}
+  <div class="card ruled center" style="padding:36px">
+    {% if paid %}<div class="stamp green"><div class="top">FACULTY LIBRARY</div><div class="big">PAID</div><div class="bot">{{ paid }} EGP · {{ today|stampdate }}</div></div>
+    <p class="mt">{{ m.name }} has no unpaid fines now and can borrow again.</p>
+    <div class="actions" style="justify-content:center"><a class="btn green" href="{{ url_for('borrow', memberId=m.memberId) }}">Lend a book →</a></div>
+    {% else %}<p class="ink-note">{{ m.name }} has no unpaid fines.</p>{% endif %}
+  </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

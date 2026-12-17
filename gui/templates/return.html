@@ -1,0 +1,66 @@
+{% extends "base_staff.html" %}{% from "_macros.html" import st, bookno %}
+{% block title %}Return{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <div><div class="eyebrow">UC4 · Return book</div><h1>A book comes back</h1></div>
+  <div class="date">Late fine: {{ cfg.FINE_PER_DAY }} EGP per day</div>
+</div>
+
+{% if done %}
+  {% set l = done.loan %}
+  <div class="card ruled" style="padding:30px 34px">
+    <div class="grid g2" style="align-items:center">
+      <div>
+        <div class="cardtitle"><span>Book returned</span></div>
+        <div style="height:10px"></div>
+        <div class="title-cell" style="font-size:22px">{{ l.book.title }}</div>
+        <div class="muted">returned by {{ l.member.name }}</div>
+        {% if done.fine %}
+          <div class="warn mt">{{ l.daysLate() }} days late. A fine of <b>{{ '%g' % done.fine.amount }} EGP</b> was added.</div>
+        {% else %}<div class="okbox mt">Back on time. No fine.</div>{% endif %}
+        {% if done.reserved %}<div class="info mt">Put it aside: this book is <b>reserved for {{ done.reserved.member.name }}</b> ({{ done.reserved.member.phone }}).</div>{% endif %}
+        <div class="actions mt">
+          {% if done.fine %}<a class="btn" href="{{ url_for('fines', memberId=l.member.memberId) }}">Pay now</a>{% endif %}
+          <a class="btn {{ 'ghost' if done.fine else 'green' }}" href="{{ url_for('return_book') }}" autofocus>Next return</a>
+        </div>
+      </div>
+      <div class="center">
+        <div class="stamp {{ '' if done.fine else 'green' }}"><div class="top">FACULTY LIBRARY</div><div class="big">RETURNED</div><div class="bot">{{ today|stampdate }}</div></div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <form class="card mb" method="get" autocomplete="off">
+    <div class="row">
+      <div class="field" style="margin:0"><label class="f">Book ID</label><input class="id" type="text" name="bookId" value="{{ bookId or '' }}" placeholder="scan the book" autofocus></div>
+      <button class="btn">Find</button>
+    </div>
+  </form>
+  {% if found %}
+  {% set l = found.loan %}
+  <div class="grid g2">
+    <div class="bookcard" style="--bk:#2b4c7e;padding:20px 22px">
+      <div class="call"><span>{{ bookno(l.book.bookId) }}</span>{{ st(l.book.status) }}</div>
+      <div class="bt" style="font-size:22px">{{ l.book.title }}</div>
+      <div class="ba">{{ l.book.author }}</div>
+    </div>
+    <div class="card ruled">
+      <div class="cardtitle"><span>{{ l.member.name }}</span><span class="mono small muted">{{ l.member.memberId }}</span></div>
+      <div style="height:10px"></div>
+      <dl class="pair"><dt>Borrowed</dt><dd>{{ l.loanDate|nice }}</dd><dt>Due</dt><dd>{{ l.dueDate|nice }}</dd>
+        <dt>Days late</dt><dd>{% if l.isLate() %}<span class="st late">{{ l.daysLate() }}</span>{% else %}0{% endif %}</dd></dl>
+      <div class="mt"><span class="muted small">FINE</span><div class="bigmoney" style="{{ 'color:var(--stamp)' if found.fine }}">{{ '%g' % found.fine }} <small>EGP</small></div></div>
+    </div>
+  </div>
+  <form method="post" class="actions mt">
+    <input type="hidden" name="bookId" value="{{ l.book.bookId }}">
+    <button class="btn green big" autofocus>Confirm return</button><a class="btn ghost" href="{{ url_for('return_book') }}">Cancel</a>
+  </form>
+  {% elif overdue %}
+  <div class="card"><div class="cardtitle"><span>Waiting for these overdue books</span></div>
+    <table class="reg"><tr><th>Book ID</th><th>Title</th><th>Member</th><th class="num">Late</th></tr>
+    {% for l in overdue %}<tr><td><a class="mono" href="{{ url_for('return_book', bookId=l.book.bookId) }}">{{ '%04d' % l.book.bookId }}</a></td><td class="title-cell">{{ l.book.title }}</td><td>{{ l.member.name }}</td><td class="num"><span class="st late">{{ l.daysLate() }}d</span></td></tr>{% endfor %}
+    </table></div>
+  {% endif %}
+{% endif %}
+{% endblock %}

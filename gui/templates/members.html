@@ -1,0 +1,80 @@
+{% extends "base_staff.html" %}{% from "_macros.html" import st, bookno %}
+{% block title %}Members{% endblock %}
+{% block body %}
+<div class="pagehead">
+  <div><div class="eyebrow">UC2 · Manage member</div><h1>Members</h1></div>
+  <div class="actions"><a class="btn {{ 'ghost' if mode == 'new' else 'green' }}" href="{{ url_for('members', new=1) }}">+ Add new member</a></div>
+</div>
+
+{% if mode == 'new' %}
+<div class="grid g-side">
+  <form class="card ruled" method="post" autocomplete="off">
+    <div class="cardtitle"><span>New member card</span><span class="small muted">joined {{ today|nice }}</span></div>
+    <div style="height:14px"></div>
+    <input type="hidden" name="isNew" value="1"><input type="hidden" name="action" value="save">
+    <div class="field"><label class="f">Faculty ID-card number</label><input class="id" type="text" name="memberId" value="{{ form.memberId or '' }}" placeholder="scan or type" autofocus required></div>
+    <div class="field"><label class="f">Full name</label><input type="text" name="name" value="{{ form.name or '' }}" required></div>
+    <div class="field"><label class="f">Phone</label><input type="text" name="phone" value="{{ form.phone or '' }}" class="mono"></div>
+    <div class="actions"><button class="btn green">Save member</button><a class="btn ghost" href="{{ url_for('members') }}">Cancel</a></div>
+  </form>
+  <div class="card"><div class="cardtitle"><span>Newest members</span></div>
+    <ul class="list">{% for m in recent %}<li><a href="{{ url_for('members', find=m.memberId) }}">{{ m.name }}</a><span class="small mono muted">{{ m.memberId }}</span></li>{% endfor %}</ul>
+  </div>
+</div>
+{% else %}
+<form class="card mb" method="get">
+  <div class="row">
+    <div class="field" style="margin:0"><label class="f">Find a member</label><input class="id" type="text" name="find" value="{{ find }}" placeholder="ID-card number or part of the name" autofocus></div>
+    <button class="btn">Find</button>
+  </div>
+</form>
+
+{% if result and result.ok and result.data.get('matches') %}
+  <div class="card"><div class="cardtitle"><span>{{ result.matches|length }} members match "{{ find }}"</span></div>
+    <table class="reg"><tr><th>Name</th><th>ID card</th><th>Books out</th><th>Status</th></tr>
+    {% for m in result.matches %}<tr><td><a href="{{ url_for('members', find=m.memberId) }}">{{ m.name }}</a></td><td class="mono">{{ m.memberId }}</td><td>{{ m.openLoanCount }}</td><td>{{ st(m.status) }}</td></tr>{% endfor %}
+    </table></div>
+{% elif result and result.ok %}
+  {% set m = result.member %}
+  <div class="grid g-side">
+    <div class="card ruled">
+      <div class="cardtitle"><span>{{ m.name }}</span>{{ st(m.status) }}</div>
+      <div style="height:12px"></div>
+      <form method="post" autocomplete="off">
+        <input type="hidden" name="action" value="save"><input type="hidden" name="memberId" value="{{ m.memberId }}">
+        <dl class="pair mb"><dt>ID card</dt><dd class="mono">{{ m.memberId }}</dd><dt>Member since</dt><dd>{{ m.joinDate|nice }}</dd>
+          <dt>Fines</dt><dd>{% if m.unpaidFineTotal %}<a href="{{ url_for('fines', memberId=m.memberId) }}" style="color:var(--stamp)">{{ m.unpaidFineTotal|round(2) }} EGP unpaid</a>{% else %}none{% endif %}</dd></dl>
+        <div class="row">
+          <div class="field"><label class="f">Full name</label><input type="text" name="name" value="{{ m.name }}"></div>
+          <div class="field"><label class="f">Phone</label><input type="text" name="phone" value="{{ m.phone or '' }}" class="mono"></div>
+        </div>
+        <div class="actions">
+          <button class="btn">Save changes</button>
+          {% if m.status == 'active' %}
+          <button class="btn red" name="action" value="deactivate" data-confirm="Deactivate {{ m.name }}? They will not be able to borrow.">Deactivate</button>
+          {% else %}
+          <button class="btn ghost" name="action" value="activate">Reactivate</button>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="cardtitle"><span>Books with {{ m.name.split(' ')[0] }}</span><span class="small muted">{{ m.openLoanCount }} / {{ cfg.MAX_LOANS }}</span></div>
+      <ul class="list">
+        {% for l in result.loans %}
+        <li><span><span class="title-cell">{{ l.book.title|truncate(36) }}</span><br><span class="small muted">due {{ l.dueDate|nice }}</span></span>
+            {% if l.isLate() %}<span class="st late">{{ l.daysLate() }}d late</span>{% else %}<span class="small mono">{{ (l.dueDate - today).days }}d left</span>{% endif %}</li>
+        {% else %}<li class="ink-note">No books at the moment.</li>{% endfor %}
+      </ul>
+      {% if m.canBorrow() %}<div class="actions mt"><a class="btn ghost" href="{{ url_for('borrow', memberId=m.memberId) }}">Lend a book to {{ m.name.split(' ')[0] }} →</a></div>
+      {% else %}<div class="warn mt">{{ m.whyNot() }}</div>{% endif %}
+    </div>
+  </div>
+{% else %}
+  <div class="card"><div class="cardtitle"><span>Newest members</span></div>
+    <table class="reg"><tr><th>Name</th><th>ID card</th><th>Phone</th><th>Books out</th><th>Status</th></tr>
+    {% for m in recent %}<tr><td><a href="{{ url_for('members', find=m.memberId) }}">{{ m.name }}</a></td><td class="mono">{{ m.memberId }}</td><td class="mono small">{{ m.phone }}</td><td>{{ m.openLoanCount }}</td><td>{{ st(m.status) }}</td></tr>{% endfor %}
+    </table></div>
+{% endif %}
+{% endif %}
+{% endblock %}

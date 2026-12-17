@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Library{% endblock %} · {{ cfg.LIBRARY_NAME }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-staff="1">
+<div class="shell">
+  <aside class="spine">
+    <div class="brand">
+      <div class="mark">Faculty Library</div>
+      <div class="sub">Tanta · Engineering</div>
+    </div>
+    <nav class="nav">
+      {% set p = request.path %}
+      {% if user.role == 'librarian' %}
+        <a href="{{ url_for('dashboard') }}" class="{{ 'on' if p == '/dashboard' }}">Today at the desk <kbd>D</kbd></a>
+        <div class="group">Circulation</div>
+        <a href="{{ url_for('borrow') }}" class="{{ 'on' if p == '/borrow' }}">Borrow a book <kbd>B</kbd></a>
+        <a href="{{ url_for('return_book') }}" class="{{ 'on' if p == '/return' }}">Return a book <kbd>R</kbd></a>
+        <a href="{{ url_for('fines') }}" class="{{ 'on' if p == '/fines' }}">Fines <kbd>F</kbd></a>
+        <a href="{{ url_for('reminders') }}" class="{{ 'on' if p == '/reminders' }}">Overdue reminders</a>
+        <div class="group">Records</div>
+        <a href="{{ url_for('members') }}" class="{{ 'on' if p == '/members' }}">Members <kbd>M</kbd></a>
+        <a href="{{ url_for('books') }}" class="{{ 'on' if p == '/books' }}">Books <kbd>K</kbd></a>
+        <a href="{{ url_for('reports') }}" class="{{ 'on' if p == '/reports' }}">Reports <kbd>O</kbd></a>
+        <div class="group">End of day</div>
+        <a href="{{ url_for('backup') }}" class="{{ 'on' if p == '/backup' }}">Daily backup</a>
+      {% else %}
+        <a href="{{ url_for('manager_dashboard') }}" class="{{ 'on' if p == '/manager' }}">Overview</a>
+        <div class="group">Reports</div>
+        <a href="{{ url_for('reports', kind='overdue') }}" class="{{ 'on' if p == '/reports' and request.args.get('kind','overdue') == 'overdue' }}">Overdue books</a>
+        <a href="{{ url_for('reports', kind='lost') }}" class="{{ 'on' if p == '/reports' and request.args.get('kind') == 'lost' }}">Lost books</a>
+      {% endif %}
+      <div class="group">Public</div>
+      <a href="{{ url_for('terminal') }}" target="_blank">Catalog terminal ↗</a>
+    </nav>
+    <div class="who">Signed in as <b>{{ user.name }}</b><br><span class="small">{{ user.role|capitalize }} · <a href="{{ url_for('logout') }}">sign out</a></span></div>
+  </aside>
+  <main class="main">
+    <div class="toasts">
+      {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="toast {{ cat }}">{{ msg }}</div>{% endfor %}
+    </div>
+    {% block body %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

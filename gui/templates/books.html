@@ -1,0 +1,65 @@
+{% extends "base_staff.html" %}{% from "_macros.html" import st, bookno %}
+{% block title %}Books{% endblock %}
+{% block body %}
+<datalist id="subjects">{% for s in subjects %}<option value="{{ s }}">{% endfor %}</datalist>
+<div class="pagehead">
+  <div><div class="eyebrow">UC6 · Manage books</div><h1>Books</h1></div>
+  <div class="actions"><a class="btn {{ 'ghost' if mode == 'new' else 'green' }}" href="{{ url_for('books', new=1) }}">+ Add new book</a></div>
+</div>
+
+{% if mode in ('new', 'edit') %}
+  {% set b = item.book if mode == 'edit' else none %}
+  {% set v = b if b else form %}
+  <div class="grid g-side">
+    <form class="card ruled" method="post" autocomplete="off">
+      <div class="cardtitle"><span>{{ 'Catalog card ' ~ ('No. %04d' % b.bookId) if b else 'New catalog card' }}</span>{% if b %}{{ st(b.status) }}{% endif %}</div>
+      <div style="height:14px"></div>
+      <input type="hidden" name="action" value="save"><input type="hidden" name="bookId" value="{{ b.bookId if b else '' }}">
+      <div class="field"><label class="f">Title</label><input type="text" name="title" value="{{ v.title or '' }}" required {{ 'autofocus' if not b }}></div>
+      <div class="field"><label class="f">Author</label><input type="text" name="author" value="{{ v.author or '' }}" required></div>
+      <div class="row">
+        <div class="field"><label class="f">Subject</label><input type="text" name="subject" list="subjects" value="{{ v.subject or '' }}" required></div>
+        <div class="field"><label class="f">ISBN</label><input type="text" name="isbn" class="mono" value="{{ v.isbn or '' }}"></div>
+      </div>
+      <div class="actions"><button class="btn green">Save</button><a class="btn ghost" href="{{ url_for('books') }}">Back</a></div>
+    </form>
+    {% if b %}
+    <div class="card">
+      <div class="cardtitle"><span>This copy</span></div>
+      {% if item.loan %}<p>On loan to <b>{{ item.loan.member.name }}</b>, due {{ item.loan.dueDate|nice }}.</p>{% else %}<p class="ink-note">{{ 'Missing from the shelf.' if b.status == 'lost' else 'On the shelf.' }}</p>{% endif %}
+      <form method="post" class="actions mt">
+        <input type="hidden" name="bookId" value="{{ b.bookId }}">
+        {% if b.status == 'lost' %}
+          <button class="btn ghost" name="action" value="found">Found it: back on shelf</button>
+        {% else %}
+          <button class="btn red" name="action" value="lost" data-confirm="Mark &quot;{{ b.title }}&quot; as lost?">Mark as lost</button>
+        {% endif %}
+        <button class="btn red" name="action" value="remove" data-confirm="Remove &quot;{{ b.title }}&quot; from the catalog?" {{ 'disabled' if b.status == 'on loan' }}>Remove</button>
+      </form>
+      <p class="small muted mt">A book on loan cannot be removed until it is returned.</p>
+    </div>
+    {% else %}
+    <div class="card"><div class="cardtitle"><span>Tip</span></div><p class="ink-note">The system gives the new book its ID number. Write it on the book's label so it can be scanned at the desk.</p></div>
+    {% endif %}
+  </div>
+{% else %}
+  <form class="card mb" method="get">
+    <div class="row">
+      <div class="field" style="margin:0"><label class="f">Find a book</label><input type="text" name="find" value="{{ find }}" placeholder="book ID, title, author or subject" autofocus></div>
+      <button class="btn">Find</button>
+    </div>
+  </form>
+  {% if result and result.ok %}
+    <div class="card"><div class="cardtitle"><span>{{ result.books|length }} book(s)</span></div>
+    <table class="reg"><tr><th>ID</th><th>Title</th><th>Author</th><th>Subject</th><th>Status</th></tr>
+    {% for b in result.books %}<tr><td class="mono"><a href="{{ url_for('books', id=b.bookId) }}">{{ '%04d' % b.bookId }}</a></td><td class="title-cell"><a href="{{ url_for('books', id=b.bookId) }}" style="color:inherit">{{ b.title }}</a></td><td>{{ b.author }}</td><td class="small">{{ b.subject }}</td><td>{{ st(b.status) }}</td></tr>{% endfor %}
+    </table></div>
+  {% else %}
+    <div class="grid g3">
+      {% for s in subjects %}
+      <a class="tab" href="{{ url_for('books', find=s) }}" style="--tabc:{{ ['#2f6b4f','#2b4c7e','#b28a4c','#5b3b52','#a8322a','#6f7f4f'][loop.index0 % 6] }}"><div class="t">{{ s }}</div><div class="d">open this shelf</div></a>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

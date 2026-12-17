@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff sign in · {{ cfg.LIBRARY_NAME }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="toasts">{% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="toast {{ cat }}">{{ msg }}</div>{% endfor %}</div>
+<div class="loginwrap">
+  <div class="loginart">
+    <div>
+      <div class="small" style="letter-spacing:2px;text-transform:uppercase;color:var(--brass-2)">Staff desk</div>
+      <h1 style="margin-top:8px;color:#f6efdc">{{ cfg.LIBRARY_NAME }}</h1>
+    </div>
+    <blockquote>"A library is not a luxury but one of the necessities of life."<cite>Henry Ward Beecher</cite></blockquote>
+    <div class="shelf" id="shelf"></div>
+  </div>
+  <div class="loginform">
+    <form class="card ruled" method="post">
+      <div class="cardtitle"><span>Sign in</span><span class="small muted">librarian · manager</span></div>
+      <div style="height:16px"></div>
+      <div class="field"><label class="f" for="u">Username</label><input type="text" id="u" name="username" value="{{ username or '' }}" autofocus required></div>
+      <div class="field"><label class="f" for="pw">Password</label><input type="password" id="pw" name="password" required></div>
+      <div class="actions" style="justify-content:space-between">
+        <a href="{{ url_for('terminal') }}" class="small">← back to the catalog</a>
+        <button class="btn green">Sign in</button>
+      </div>
+      <p class="small muted mt">Demo accounts: <span class="mono">librarian / lib123</span> and <span class="mono">manager / man123</span></p>
+    </form>
+  </div>
+</div>
+<script>
+// a little shelf of books, each one a different height and colour
+const cols = ['#8b3a2f','#b28a4c','#3d5a73','#6f7f4f','#c4a46a','#5b3b52','#a25d33','#2f4f46','#7c6a4a','#9a8a6a'];
+const shelf = document.getElementById('shelf');
+for (let i = 0; i < 17; i++) {
+  const s = document.createElement('span');
+  s.style.height = (120 + Math.round(Math.random() * 90)) + 'px';
+  s.style.width = (18 + Math.round(Math.random() * 14)) + 'px';
+  s.style.background = cols[i % cols.length];
+  if (i === 11) s.style.transform = 'rotate(-12deg) translateX(6px)';
+  shelf.appendChild(s);
+}
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
