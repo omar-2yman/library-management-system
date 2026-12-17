@@ -51,21 +51,15 @@ BOOKS = [
     ("How to Read a Book", "Mortimer J. Adler, Charles Van Doren", "General"),
 ]
 
-MEMBERS = [
-    ("2021001045", "Omar Ayman Khalil", "01012345678"),
-    ("2021001102", "Maryam Amgad Salama", "01123456789"),
-    ("2021001177", "Adham Tarek El-Zarkany", "01234567890"),
-    ("2021001230", "Alia Tarek Sobh", "01098765432"),
-    ("2021001288", "Hana Abdelmoneim Ibrahim", "01187654321"),
-    ("2021001319", "Yasmine Yousry Zidan", "01276543210"),
-    ("2021001364", "Abdallah Mohamed Zayed", "01555512345"),
-    ("2021001401", "Mohamed Tamer El-Oweishy", "01066677788"),
-    ("2022000512", "Nour El-Din Hassan", "01011122233"),
-    ("2022000587", "Salma Mostafa Fathy", "01144455566"),
-    ("2022000633", "Karim Adel Shehata", "01277788899"),
-    ("2022000690", "Farida Hesham Lotfy", "01522233344"),
-    ("2023000114", "Youssef Ali Ragab", "01033344455"),
-    ("2023000158", "Rana Sameh Abdelaziz", "01166655544"),
+MEMBERS = [   # Team Spark members (sample data only; phone numbers are placeholders)
+    ("2021001045", "Omar Ayman Khalil", "01000000001"),
+    ("2021001102", "Maryam Amgad Salama", "01000000002"),
+    ("2021001177", "Adham Tarek El-Zarkany", "01000000003"),
+    ("2021001230", "Alia Tarek Sobh", "01000000004"),
+    ("2021001288", "Hana Abdelmoneim Ibrahim", "01000000005"),
+    ("2021001319", "Yasmine Yousry Zidan", "01000000006"),
+    ("2021001364", "Abdallah Mohamed Zayed", "01000000007"),
+    ("2021001401", "Mohamed Tamer El-Oweishy", "01000000008"),
 ]
 
 
@@ -78,15 +72,14 @@ def seed(db):
     d = lambda n: (today + timedelta(days=n)).isoformat()
 
     con.executemany("INSERT INTO staff (name, username, password_hash, role) VALUES (?,?,?,?)", [
-        ("Mrs. Samia Fouad", "librarian", generate_password_hash("lib123"), "librarian"),
-        ("Dr. Ahmed Nabil", "manager", generate_password_hash("man123"), "manager"),
+        ("Omar Ayman Khalil", "librarian", generate_password_hash("lib123"), "librarian"),
+        ("Dr. Hamed Hemeda", "manager", generate_password_hash("man123"), "manager"),
     ])
     for i, (t, a, s) in enumerate(BOOKS, 1):
         con.execute("INSERT INTO book (isbn, title, author, subject, status) VALUES (?,?,?,?, 'available')",
                     (f"978-977-00-{i:04d}", t, a, s))
     for k, (mid, name, phone) in enumerate(MEMBERS):
-        con.execute("INSERT INTO member VALUES (?,?,?,?, 'active')", (mid, name, phone, d(-300 + k * 15)))
-    con.execute("UPDATE member SET status = 'inactive' WHERE member_id = '2023000158'")
+        con.execute("INSERT INTO member VALUES (?,?,?,?, 'active')", (mid, name, phone, d(-300 + k * 20)))
 
     def loan(member, book, start, returned=None):
         due = d(start + 14)
@@ -102,9 +95,9 @@ def seed(db):
     loan("2021001102", 9, -5)
     loan("2021001177", 14, -20)           # 6 days late
     loan("2021001230", 21, -25)           # 11 days late
-    loan("2022000512", 25, -16)           # 2 days late
-    loan("2022000587", 3, -13)            # due tomorrow
-    loan("2022000633", 32, -9)
+    loan("2021001288", 25, -16)           # 2 days late
+    loan("2021001401", 3, -13)            # due tomorrow
+    loan("2021001102", 32, -9)
     loan("2021001364", 19, -30)           # 16 days late
     # returned loans (history), one of them late with an unpaid fine
     loan("2021001102", 4, -40, -28)
@@ -113,7 +106,7 @@ def seed(db):
     con.execute("INSERT INTO fine (loan_id, amount, is_paid) VALUES (?, 7, 0)", (late,))
     paid = loan("2021001401", 30, -60, -41)   # returned 5 days late, fine paid
     con.execute("INSERT INTO fine (loan_id, amount, is_paid, payment_date) VALUES (?, 5, 1, ?)", (paid, d(-41)))
-    loan("2022000690", 15, -10, -2)
+    loan("2021001364", 15, -10, -2)
     loan("2021001045", 33, -2, -1)
     # a lost book
     loan("2021001401", 27, -90, None)
@@ -121,6 +114,6 @@ def seed(db):
     con.execute("UPDATE book SET status = 'lost' WHERE book_id = 27")
     # a waiting reservation on a book that is on loan
     con.execute("INSERT INTO reservation (member_id, book_id, reservation_date, status) VALUES (?, 14, ?, 'waiting')",
-                ("2022000690", d(-4)))
+                ("2021001401", d(-4)))
     con.commit()
     con.close()

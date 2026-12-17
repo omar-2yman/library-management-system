@@ -58,7 +58,7 @@ Method names such as `canBorrow()`, `isAvailable()`, `isLate()` and `calculateFi
 2. Sign in as the librarian. The dashboard shows today's overdue books, books due soon and the desk log.
 3. **Borrow:** member `2021001288`, book `2`, then Check and Confirm loan. You get the due-date stamp.
 4. **Blocked loan:** member `2021001319` has an unpaid fine, so the system refuses (R7).
-5. **Return late + fine + reservation:** book `14`, then Confirm return. A fine is added and the page says the book is reserved for Farida.
+5. **Return late + fine + reservation:** book `14`, then Confirm return. A fine is added and the page says the book is reserved for Mohamed.
 6. **Pay fine:** Pay now, then Record payment.
 7. Sign in as the manager and open the overdue and lost reports.
 
