@@ -1,0 +1,31 @@
+@startuml
+' Figure 9.2 - Sequence diagram: UC3 Borrow Book (step 5, Confirm Loan)
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+
+actor Librarian
+participant ":BorrowPage" as P
+participant ":BorrowBookController" as C
+participant ":DBMgr" as D
+participant "m:Member" as M
+participant "b:Book" as B
+
+Librarian -> P : click Confirm Loan (memberId, bookId)
+P -> C : borrow(memberId, bookId)
+C -> D : m = getMember(memberId)
+C -> D : b = getBook(bookId)
+C -> M : ok1 = canBorrow()
+C -> B : ok2 = isAvailable()
+alt ok1 and ok2
+  create "l:Loan" as L
+  C -> L : create(m, b, today, today + 14 days)
+  C -> B : setStatus("on loan")
+  C -> D : save(l)
+  C -> D : save(b)
+  C --> P : dueDate
+  P -> Librarian : show "Loan recorded" and the due date
+else not allowed
+  C --> P : reason
+  P -> Librarian : show refusal message
+end
+@enduml

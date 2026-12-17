@@ -1,0 +1,26 @@
+@startuml
+' Figure 3.4 - Activity diagram: Borrow a book (current manual system)
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+
+|Member|
+start
+:Give the ID card and the book to the librarian;
+|Librarian|
+:Check the member list;
+if (Registered member?) then (yes)
+  if (No unpaid fines and fewer than 3 books on loan?) then (yes)
+    :Record the loan in the register;
+    note right: produces :Loan Record
+    :Stamp the due date on the book;
+    :Hand the book to the member;
+    |Member|
+    :Take the book home;
+  else (no)
+    :Refuse and explain the reason;
+  endif
+else (no)
+  :Refuse and explain the reason;
+endif
+stop
+@enduml

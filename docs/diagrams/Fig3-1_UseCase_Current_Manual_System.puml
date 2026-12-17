@@ -1,0 +1,35 @@
+@startuml
+' Figure 3.1 - Use case diagram of the CURRENT (manual) library
+left to right direction
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+
+actor "Visitor" as V
+actor "Member" as M
+actor "Librarian" as L
+actor "Manager" as G
+V <|-- M
+
+rectangle "Current Manual Library" {
+  usecase "Search for a book" as U1
+  usecase "Read inside the library" as U2
+  usecase "Register as member" as U3
+  usecase "Borrow a book" as U4
+  usecase "Return a book" as U5
+  usecase "Pay fine or book price" as U6
+  usecase "Add new books" as U7
+}
+
+V --> U1
+V --> U2
+V --> U3
+M --> U4
+M --> U5
+M --> U6
+L --> U3
+L --> U4
+L --> U5
+L --> U6
+L --> U7
+G --> U7
+@enduml

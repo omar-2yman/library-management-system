@@ -1,0 +1,50 @@
+@startuml
+' Figure 5.1 - Use case diagram of the proposed system, grouped by sub-system
+left to right direction
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+
+actor "Visitor / Member" as V
+actor "Librarian" as L
+actor "Manager" as M
+
+rectangle "Library Management System" {
+  package "1 Catalog & Search" {
+    usecase "UC1 Search Catalog" as UC1
+    usecase "UC6 Manage Books" as UC6
+  }
+  package "2 Membership" {
+    usecase "UC2 Manage Member" as UC2
+  }
+  package "3 Circulation" {
+    usecase "UC3 Borrow Book" as UC3
+    usecase "UC8 Reserve Book" as UC8
+    usecase "UC4 Return Book" as UC4
+  }
+  package "4 Fines & Reminders" {
+    usecase "Calculate Fine" as CF
+    usecase "UC5 Pay Fine" as UC5
+    usecase "UC9 Send Overdue Reminders" as UC9
+  }
+  package "5 Reports & Administration" {
+    usecase "UC7 View Overdue & Lost Books" as UC7
+    usecase "UC10 Daily Backup" as UC10
+  }
+}
+
+V --> UC1
+L --> UC1
+L --> UC6
+L --> UC2
+L --> UC3
+L --> UC8
+L --> UC4
+L --> UC5
+L --> UC9
+L --> UC10
+M --> UC7
+
+UC8 ..> UC3 : <<extend>>
+UC4 ..> CF : <<include>>
+UC5 ..> UC4 : <<extend>>
+@enduml

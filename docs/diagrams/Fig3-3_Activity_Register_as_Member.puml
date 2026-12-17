@@ -1,0 +1,25 @@
+@startuml
+' Figure 3.3 - Activity diagram: Register as a member (current manual system)
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+
+|Visitor|
+start
+:Give the faculty ID card and ask to register;
+|Librarian|
+:Check the ID card;
+if (Card valid?) then (yes)
+  fork
+    :Write the visitor in the member list;
+    note right: produces :Member
+  fork again
+    :Confirm the registration;
+  end fork
+  |Visitor|
+  :Becomes a library member;
+else (no)
+  |Librarian|
+  :Refuse the registration;
+endif
+stop
+@enduml

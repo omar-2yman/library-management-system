@@ -1,0 +1,31 @@
+@startuml
+' Figure 9.3 - Sequence diagram: UC4 Return Book (step 5, Confirm Return)
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+
+actor Librarian
+participant ":ReturnPage" as P
+participant ":ReturnBookController" as C
+participant ":DBMgr" as D
+participant "l:Loan" as L
+participant "b:Book" as B
+
+Librarian -> P : click Confirm Return (bookId)
+P -> C : returnBook(bookId)
+C -> D : l = getOpenLoan(bookId)
+C -> L : setReturnDate(today)
+C -> L : late = isLate()
+opt late
+  C -> L : f = calculateFine()
+  create "f:Fine" as F
+  L -> F : create(daysLate x 1 EGP)
+  C -> D : save(f)
+end
+C -> L : b = getBook()
+C -> B : setStatus("available")
+C -> D : save(l)
+C -> D : save(b)
+C -> D : reserved = hasReservation(bookId)
+C --> P : fine amount, reserved
+P -> Librarian : show "Book returned", the fine and any reservation note
+@enduml

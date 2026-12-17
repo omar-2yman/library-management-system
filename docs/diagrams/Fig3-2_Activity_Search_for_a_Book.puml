@@ -1,0 +1,21 @@
+@startuml
+' Figure 3.2 - Activity diagram: Search for a book (current manual system)
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+
+|Visitor|
+start
+:Search the paper catalog cards or browse the shelves;
+if (Book found?) then (yes)
+else (no)
+  :Ask the librarian;
+  |Librarian|
+  :Check the catalog cards and the loan register;
+endif
+|Visitor|
+if (Book available?) then (yes)
+  :Read the book inside or borrow it (members only);
+else (on loan / not in library)
+endif
+stop
+@enduml
