@@ -1,4 +1,4 @@
-# Library Management System (Team Spark)
+# Library Management System
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
