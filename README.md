@@ -1,7 +1,5 @@
 # Library Management System (Team Spark)
 
-The code of the system documented in our report *Library Management System: Software Engineering Documentation Report* (CCE 418, Dr. Hamed Hemeda).
-
 ![Dashboard](docs/screenshots/dashboard.png)
 
 The full report is in [`docs/`](docs/) and the diagram files are in [`docs/diagrams/`](docs/diagrams/).
@@ -51,15 +49,5 @@ To start again from the sample data, delete `persistence/library.db`.
 | UC10 Daily Backup | `/backup` | `BackupController` |
 
 Method names such as `canBorrow()`, `isAvailable()`, `isLate()` and `calculateFine()` keep the same names as in the report's class and sequence diagrams.
-
-## A short demo for the exam
-
-1. Open `/` and search "learning", then switch to *Subject* and click a shelf.
-2. Sign in as the librarian. The dashboard shows today's overdue books, books due soon and the desk log.
-3. **Borrow:** member `2021001288`, book `2`, then Check and Confirm loan. You get the due-date stamp.
-4. **Blocked loan:** member `2021001319` has an unpaid fine, so the system refuses (R7).
-5. **Return late + fine + reservation:** book `14`, then Confirm return. A fine is added and the page says the book is reserved for Mohamed.
-6. **Pay fine:** Pay now, then Record payment.
-7. Sign in as the manager and open the overdue and lost reports.
 
 Keyboard shortcuts for the librarian: `B` borrow, `R` return, `M` members, `K` books, `F` fines, `D` dashboard.
